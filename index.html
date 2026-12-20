@@ -180,9 +180,9 @@
 <script>
 /* ===================== הגדרות, אור ממלא ===================== */
 const CONFIG = {
-  // כתובת שמקבלת POST עם JSON לכל מילוי ולכל לחיצה על קישור חנות.
-  // ריק = לא נשלח כלום, הרשומות נכתבות ל-console בלבד.
-  ENDPOINT: "",
+  SUPABASE_URL: "https://riaxfprjnmuirbficgls.supabase.co",
+  SUPABASE_KEY: "sb_publishable_r8ZDD1YUBPy1AZBwkKsIRw_-xUJNY3R",
+  TABLE: "events",
   SHOP_BASE: "https://www.bubima.com"
 };
 
@@ -296,12 +296,20 @@ let FILL_ID = null;
 
 /* לא נשלחים שם הגן ולא המשפט החופשי. רק תקופה, גיל, מה סומן, ומזהי מוצרים. */
 function track(type, data){
-  const rec = Object.assign({type:type, fill:FILL_ID, at:new Date().toISOString()}, data);
+  const rec = Object.assign({type:type, fill:FILL_ID}, data);
   try{
-    if (CONFIG.ENDPOINT){
-      const body = JSON.stringify(rec);
-      if (navigator.sendBeacon) navigator.sendBeacon(CONFIG.ENDPOINT, new Blob([body], {type:"application/json"}));
-      else fetch(CONFIG.ENDPOINT, {method:"POST", headers:{"Content-Type":"application/json"}, body:body, keepalive:true});
+    if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY){
+      fetch(CONFIG.SUPABASE_URL.replace(/\/$/,"") + "/rest/v1/" + CONFIG.TABLE, {
+        method:"POST",
+        keepalive:true,
+        headers:{
+          "apikey":CONFIG.SUPABASE_KEY,
+          "Authorization":"Bearer " + CONFIG.SUPABASE_KEY,
+          "Content-Type":"application/json",
+          "Prefer":"return=minimal"
+        },
+        body:JSON.stringify(rec)
+      }).catch(function(){});
     } else {
       console.log("[track]", rec);
     }
