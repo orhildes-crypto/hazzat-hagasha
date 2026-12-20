@@ -304,17 +304,17 @@ function track(type, data){
         keepalive:true,
         headers:{
           "apikey":CONFIG.SUPABASE_KEY,
-          "Authorization":"Bearer " + CONFIG.SUPABASE_KEY,
           "Content-Type":"application/json",
           "Prefer":"return=minimal"
         },
         body:JSON.stringify(rec)
-      }).catch(function(){});
+      }).catch(function(err){ console.error("[track error]", err); });
     } else {
       console.log("[track]", rec);
     }
   }catch(e){}
 }
+
 
 /* ===================== מצב הטופס ===================== */
 const S = { period:"shoresh", gan:"", intent:"", age:"young", have:[], shown:false, fill:null };
